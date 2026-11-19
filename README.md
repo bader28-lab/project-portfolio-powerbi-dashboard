@@ -37,7 +37,7 @@ Seven sheets in one Excel file provided with the case study: planned values per 
 | `Projects_Locations` | Project | 104 |
 | `Country_Profiles` | Country | 52 |
 
-The data file belongs to the case study and is not published here. Marketing projects have four phases (1 to 4), IT projects six (A to F), with planned and actual figures for each.
+The file is in [`data/sanitoral_projects.xlsx`](data/sanitoral_projects.xlsx), with its [data dictionary](data/data_dictionary.xlsx). Marketing projects have four phases (1 to 4), IT projects six (A to F), with planned and actual figures for each.
 
 ## 🔬 Approach
 
@@ -102,6 +102,9 @@ All the DAX used by the report is in [`dax/measures.dax`](dax/measures.dax), and
 ## 🗂️ Repository structure
 
 ```
+├── data/
+│   ├── sanitoral_projects.xlsx   Case study data, seven sheets
+│   └── data_dictionary.xlsx
 ├── dax/
 │   └── measures.dax          Every measure the report uses, grouped by purpose
 ├── power_query/              The seven queries, one file each
@@ -111,10 +114,8 @@ All the DAX used by the report is in [`dax/measures.dax`](dax/measures.dax), and
 
 ## ▶️ How to reproduce
 
-The data file is not published, so the report cannot be rebuilt as is. With a file of the same structure:
-
 1. In Power BI, create a blank query for each file in `power_query/` and paste its code.
-2. Replace the URL in `Source` with the location of your file (it pointed to a repository that no longer exists).
+2. Replace the URL in `Source` with the raw address of `data/sanitoral_projects.xlsx` in this repository, or with a local path (it pointed to a repository that no longer exists).
 3. Create the relationships shown in the data model, then the measures from `dax/measures.dax`.
 4. Add the two roles in Manage roles: `[Region] = "Western Europe"` and `[Country] = "France"` on `Country_Profiles`.
 
@@ -129,7 +130,7 @@ The data file is not published, so the report cannot be rebuilt as is. With a fi
 
 ## 🔒 Privacy
 
-The case study data and the framing document are not published. The report pages show figures from the case study only.
+The data is fictional case study data. The framing document is not published.
 
 ## 👤 Author
 
