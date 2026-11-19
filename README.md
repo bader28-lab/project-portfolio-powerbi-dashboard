@@ -102,6 +102,7 @@ All the DAX used by the report is in [`dax/measures.dax`](dax/measures.dax), and
 ## 🗂️ Repository structure
 
 ```
+├── project_portfolio_dashboard.pbix   The report, ready to open in Power BI Desktop
 ├── data/
 │   ├── sanitoral_projects.xlsx   Case study data, seven sheets
 │   └── data_dictionary.xlsx
@@ -113,6 +114,8 @@ All the DAX used by the report is in [`dax/measures.dax`](dax/measures.dax), and
 ```
 
 ## ▶️ How to reproduce
+
+Open `project_portfolio_dashboard.pbix` in Power BI Desktop, or upload it to Power BI Service: the data is already loaded. To refresh it or rebuild the model from scratch:
 
 1. In Power BI, create a blank query for each file in `power_query/` and paste its code.
 2. Replace the URL in `Source` with the raw address of `data/sanitoral_projects.xlsx` in this repository, or with a local path (it pointed to a repository that no longer exists).
