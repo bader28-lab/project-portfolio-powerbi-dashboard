@@ -1,0 +1,152 @@
+/* Sanitoral project portfolio: DAX used by the report
+   Measures live in the 'Project type' table, except the threshold ones in 'Seuil Ecart'.
+   Only measures used by a visual, directly or through another measure, are listed. */
+
+/* Calculated column, 'Project type'[Statut Alerte]
+   One row per project: context transition turns the Alert Flag measure into a project status,
+   which the slicers and the map legend use. */
+Statut Alerte = [Alert Flag]
+
+/* Calculated table: values of the threshold slicer, from 0 to 400,000 in steps of 25,000 */
+Seuil Ecart = GENERATESERIES(0, 400000, 25000)
+
+
+/* Base totals: one SUM per fact column */
+
+Total Planned Cost =
+    SUM(Projects_plans[Planned_Cost])
+
+Total Actual Cost =
+    SUM(Actual_Costs[Actual_Cost])
+
+Total Planned Duration =
+    SUM(Projects_plans[Planned_Duration])
+
+Total Actual Duration =
+    SUM(Actual_Duration[Actual_Duration])
+
+Total Planned Deliverables =
+    SUM(Projects_plans[Planned_Delivrable])
+
+Total Actual Deliverables =
+    SUM(Actual_Delivrable[Actual_Deliverables])
+
+Nb Total Projects =
+    DISTINCTCOUNT(Projects_plans[Project ID])
+
+
+/* Variances: actual against plan, as a share of the plan */
+
+Cost Variance % =
+    DIVIDE(
+        [Total Actual Cost] - [Total Planned Cost],
+        [Total Planned Cost]
+    )
+
+Duration Variance % =
+    DIVIDE(
+        [Total Actual Duration] - [Total Planned Duration],
+        [Total Planned Duration]
+    )
+
+Deliverable Variance % =
+    DIVIDE(
+        [Total Actual Deliverables] - [Total Planned Deliverables],
+        [Total Planned Deliverables]
+    )
+
+Ecart Budgetaire =
+    [Total Actual Cost] - [Total Planned Cost]
+
+Taux Consommation Budget =
+    DIVIDE([Total Actual Cost], [Total Planned Cost])
+
+
+/* Alert rule from the brief: a gap above 15% on any of the three indicators.
+   ABS() flags overruns and underruns alike, as the brief asks for a 15% difference. */
+
+Alert Flag =
+    VAR CostAlert = ABS([Cost Variance %]) > 0.15
+    VAR DurationAlert = ABS([Duration Variance %]) > 0.15
+    VAR DeliverableAlert = ABS([Deliverable Variance %]) > 0.15
+    RETURN
+        IF(CostAlert || DurationAlert || DeliverableAlert, "Alerte", "Normal")
+
+
+/* Projects counted one by one: the variance is computed per project, then compared to 15% */
+
+Nb Projets Depassement Budget =
+    CALCULATE(
+        DISTINCTCOUNT(Projects_plans[Project ID]),
+        FILTER(
+            VALUES(Projects_plans[Project ID]),
+            ABS([Cost Variance %]) > 0.15
+        )
+    )
+
+Nb Projets Derive Planning =
+    CALCULATE(
+        DISTINCTCOUNT(Projects_plans[Project ID]),
+        FILTER(
+            VALUES(Projects_plans[Project ID]),
+            ABS([Duration Variance %]) > 0.15
+        )
+    )
+
+Nb Projets Risque Livrables =
+    CALCULATE(
+        DISTINCTCOUNT(Projects_plans[Project ID]),
+        FILTER(
+            VALUES(Projects_plans[Project ID]),
+            ABS([Deliverable Variance %]) > 0.15
+        )
+    )
+
+
+/* Gauge colors: red when 15% or more of the projects are off plan */
+
+Couleur Jauge Budget =
+    VAR Part = DIVIDE([Nb Projets Depassement Budget], [Nb Total Projects])
+    RETURN
+        IF(Part >= 0.15, "#C0504D", "#70AD47")
+
+Couleur Jauge Planning =
+    VAR Part = DIVIDE([Nb Projets Derive Planning], [Nb Total Projects])
+    RETURN
+        IF(Part >= 0.15, "#C0504D", "#70AD47")
+
+Couleur Jauge Livrable =
+    VAR Part = DIVIDE([Nb Projets Risque Livrables], [Nb Total Projects])
+    RETURN
+        IF(Part >= 0.15, "#C0504D", "#70AD47")
+
+
+/* Dynamic titles */
+
+Titre Card Budget =
+    "Dépassement de " & FORMAT([Ecart Budgetaire], "#,##0") & 
+    " €, soit " & FORMAT([Taux Consommation Budget], "0.0%") & " du budget"
+
+Titre Gantt =
+    "Planning du projet " & SELECTEDVALUE(Projects_plans[Project ID], "sélectionné")
+
+
+/* Gantt: planned end of each phase */
+
+End Date =
+    MAX(Projects_plans[Start Date]) + MAX(Projects_plans[Planned_Duration])
+
+
+/* What if threshold on the budget gap (Focus Financier page) */
+
+Seuil Ecart Value =
+    SELECTEDVALUE('Seuil Ecart'[Seuil Ecart], 0)
+
+Filtre Seuil Ecart =
+    IF([Ecart Budgetaire] >= [Seuil Ecart Value], 1, 0)
+
+
+/* Home page, rendered by an HTML content visual */
+
+Page Accueil HTML =
+    "<div style=""font-family:'Segoe UI',Arial,sans-serif; width:100%; box-sizing:border-box; padding:52px 64px 36px; background:#FFFFFF; color:#16302B;""><div style=""font-size:13px; font-weight:700; letter-spacing:0.18em; text-transform:uppercase; color:#238F83; margin-bottom:12px;"">Sanitoral &middot; Portefeuille Projets</div><div style=""font-size:40px; font-weight:800; line-height:1.1; color:#123A34; letter-spacing:-0.01em; max-width:760px;"">Suivi du portefeuille de projets</div><div style=""font-size:18px; font-weight:500; color:#3E6B63; margin-top:10px; margin-bottom:38px;"">Coûts, délais et livrables : vue d'ensemble</div><table style=""border-collapse:collapse; margin-bottom:38px;""><tr><td style=""padding-right:44px;""><div style=""font-size:42px; font-weight:800; color:#123A34; line-height:1;"">104</div><div style=""font-size:13px; color:#5C7A73; margin-top:6px;"">projets IT &amp; Marketing</div></td><td style=""border-left:2px solid #CFE9E2; padding:0 44px;""><div style=""font-size:42px; font-weight:800; color:#123A34; line-height:1;"">2018&ndash;2022</div><div style=""font-size:13px; color:#5C7A73; margin-top:6px;"">période suivie</div></td><td style=""border-left:2px solid #CFE9E2; padding:0 44px;""><div style=""font-size:42px; font-weight:800; color:#123A34; line-height:1;"">4</div><div style=""font-size:13px; color:#5C7A73; margin-top:6px;"">régions couvertes</div></td></tr></table><div style=""font-size:15.5px; line-height:1.65; color:#33473F; max-width:700px; margin-bottom:26px;"">Ce tableau de bord permet aux <b>Directeurs Général, Régional et Pays</b> de suivre l'avancement des projets, d'identifier les retards et dérives budgétaires, et de déclencher les actions correctives nécessaires.</div><table style=""border-collapse:collapse; background:#FFFFFF; border-left:4px solid #238F83; border-radius:6px; max-width:700px; box-shadow:0 1px 3px rgba(18,58,52,0.08); margin-bottom:0;""><tr><td style=""padding:14px 18px; font-size:13.5px; line-height:1.55; color:#3E6B63;""><b style=""color:#123A34;"">Un rapport, trois périmètres.</b> Les mêmes pages sont accessibles aux trois rôles : la vue affichée s'ajuste automatiquement à votre périmètre (région ou pays) grâce à la sécurité au niveau des lignes (RLS).</td></tr></table></div>"
