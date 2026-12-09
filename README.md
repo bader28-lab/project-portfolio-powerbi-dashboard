@@ -1,4 +1,4 @@
-# 📊 Project Portfolio Dashboard in Power BI
+# Project Portfolio Dashboard in Power BI
 
 **Which projects are drifting on cost, time or deliverables, and who needs to know?** A Power BI report for a medical devices company (case study) that follows 104 IT and Marketing projects in 52 countries. One report serves three levels of directors, and row level security shows each of them only their own scope.
 
@@ -6,7 +6,7 @@
 
 Project 7 of the OpenClassrooms Data Analyst program · Built entirely in Power BI Service, from a Mac · The report is in French.
 
-## 📋 Business context
+## Business context
 
 The Project Management Office tracks its projects in spreadsheets and cannot see where they drift. It asked for a dashboard with:
 
@@ -15,7 +15,7 @@ The Project Management Office tracks its projects in spreadsheets and cannot see
 - **Three audiences**: the General Director decides whether to stop or continue projects, Regional Directors step in when a region drifts, Country Directors take corrective action on their own projects.
 - **A world map** showing where projects are most at risk, and a way to refresh the report when new data arrives.
 
-## 🎯 Key results
+## Key results
 
 Figures from the case study data, as shown in the report.
 
@@ -25,7 +25,7 @@ Figures from the case study data, as shown in the report.
 - **76 projects out of 104 are in alert**, but not all for bad reasons. Of the 48 planning alerts, 40 are projects finishing earlier than planned, and 16 of the 53 budget alerts are underspends. The rule follows the brief (a 15% difference either way); a director would also want to tell late from early.
 - **Asia Pacific is the only region under budget** (92% of planned cost). Central and Eastern Europe, Middle East and Africa has the most projects (56), 40 of them in alert, and 3.4 M€ of the overrun.
 
-## 📁 Data
+## Data
 
 Seven sheets in one Excel file provided with the case study: planned values per project and phase, actual cost, duration and deliverables per project and phase, project type, project location, and the region of each country.
 
@@ -39,7 +39,7 @@ Seven sheets in one Excel file provided with the case study: planned values per 
 
 The file is in [`data/sanitoral_projects.xlsx`](data/sanitoral_projects.xlsx), with its [data dictionary](data/data_dictionary.xlsx). Marketing projects have four phases (1 to 4), IT projects six (A to F), with planned and actual figures for each.
 
-## 🔬 Approach
+## Approach
 
 ![Data model](images/data_model.png)
 
@@ -56,7 +56,7 @@ The file is in [`data/sanitoral_projects.xlsx`](data/sanitoral_projects.xlsx), w
 
 All the DAX used by the report is in [`dax/measures.dax`](dax/measures.dax), and the seven Power Query queries are in [`power_query/`](power_query/).
 
-## 🖼️ Report pages
+## Report pages
 
 | Page | For | Content |
 |---|---|---|
@@ -80,7 +80,7 @@ All the DAX used by the report is in [`dax/measures.dax`](dax/measures.dax), and
 
 </details>
 
-## 🎓 Skills
+## Skills
 
 - Frame a dashboard from a client brief: audiences, indicators, alert rule
 - Model data around the right grain, with a composite key and one to one relationships
@@ -89,7 +89,7 @@ All the DAX used by the report is in [`dax/measures.dax`](dax/measures.dax), and
 - Build and maintain a report entirely in Power BI Service, including Power Query Online
 - Document a refresh procedure that someone else can follow
 
-## 🛠️ Tech stack
+## Tech stack
 
 | Tool | Use |
 |---|---|
@@ -99,7 +99,7 @@ All the DAX used by the report is in [`dax/measures.dax`](dax/measures.dax), and
 | Azure Maps visual | World map of projects |
 | Gantt visual (MAQ Software) | Project planning |
 
-## 🗂️ Repository structure
+## Repository structure
 
 ```
 ├── project_portfolio_dashboard.pbix   The report, ready to open in Power BI Desktop
@@ -113,7 +113,7 @@ All the DAX used by the report is in [`dax/measures.dax`](dax/measures.dax), and
 └── README.md
 ```
 
-## ▶️ How to reproduce
+## How to reproduce
 
 Open `project_portfolio_dashboard.pbix` in Power BI Desktop, or upload it to Power BI Service: the data is already loaded. To refresh it or rebuild the model from scratch:
 
@@ -122,7 +122,7 @@ Open `project_portfolio_dashboard.pbix` in Power BI Desktop, or upload it to Pow
 3. Create the relationships shown in the data model, then the measures from `dax/measures.dax`.
 4. Add the two roles in Manage roles: `[Region] = "Western Europe"` and `[Country] = "France"` on `Country_Profiles`.
 
-## ⚠️ Limitations
+## Limitations
 
 - **Early and late projects share the same alert**: the absolute value follows the brief, but 40 of the 48 planning alerts are early finishes. A signed rule, or two statuses (overrun and underrun), would make the alerts actionable.
 - **Static row level security**: each role is tied to one region or one country, which is enough to show the mechanism. In production, a mapping table between users and scopes with `USERPRINCIPALNAME()` would give each director their own view without one role per person.
@@ -131,10 +131,10 @@ Open `project_portfolio_dashboard.pbix` in Power BI Desktop, or upload it to Pow
 - **The Gantt shows planned dates only**, and in the data the phases of a project often overlap, although the brief describes them as successive.
 - **The map locates countries by their French name**, without an ISO code, so placement depends on how the map service reads each name.
 
-## 🔒 Privacy
+## Privacy
 
 The data is fictional case study data. The framing document is not published.
 
-## 👤 Author
+## Author
 
 **Bader B.**, Data Analyst in training at OpenClassrooms
